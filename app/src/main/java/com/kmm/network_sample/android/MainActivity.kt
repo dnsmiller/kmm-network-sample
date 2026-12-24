@@ -3,7 +3,7 @@ package com.kmm.network_sample.android
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.view.WindowCompat
+import androidx.activity.enableEdgeToEdge
 import com.arkivanov.decompose.defaultComponentContext
 import com.kmm.network_sample.android.theme.AppTheme
 import com.kmm.network_sample.android.ui.RootUi
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         val componentFactory = application.koin.get<ComponentFactory>()
         val rootComponent = componentFactory.createRootComponent(defaultComponentContext())
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        enableEdgeToEdge()
 
         setContent {
             AppTheme {

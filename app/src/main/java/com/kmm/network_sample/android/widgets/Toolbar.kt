@@ -1,55 +1,67 @@
 package com.kmm.network_sample.android.widgets
 
-import androidx.annotation.DrawableRes
-import androidx.compose.material.*
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.kmm.network_sample.android.theme.customColors
-import com.kmm.network_sample.android.utils.dispatchOnBackPressed
+import com.kmm.network_sample.android.R
+import com.kmm.network_sample.pokemons.data.LoadingType
 
 @Composable
 fun Toolbar(
-    title: String?,
-    navigationIcon: @Composable (() -> Unit)? = { BackButton() },
-    actionIcon: @Composable (() -> Unit)? = null,
-    backgroundColor: Color = MaterialTheme.customColors.background.brand,
-    contentColor: Color = MaterialTheme.customColors.text.invert,
-    modifier: Modifier = Modifier
+    title: String,
+    client: LoadingType,
+    onRefresh: () -> Unit
 ) {
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     TopAppBar(
-        modifier = modifier,
-        title = { title?.let { Text(text = it) } },
-        navigationIcon = navigationIcon,
-        actions = { actionIcon?.invoke() },
-        backgroundColor = backgroundColor,
-        contentColor = contentColor,
-        elevation = 0.dp
+        title = {
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = { dispatcher?.onBackPressed() }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_back),
+                    contentDescription = stringResource(R.string.back)
+                )
+            }
+        },
+        actions = {
+            val ktor = client == LoadingType.KTOR
+            val colors = MaterialTheme.colorScheme
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = if (ktor) colors.primaryContainer else colors.secondaryContainer,
+                contentColor = if (ktor) colors.onPrimaryContainer else colors.onSecondaryContainer
+            ) {
+                Text(
+                    text = stringResource(if (ktor) R.string.ktor else R.string.ktorfit),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+            IconButton(onClick = onRefresh) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_refresh),
+                    contentDescription = stringResource(R.string.refresh)
+                )
+            }
+        }
     )
-}
-
-@Composable
-fun BackButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    NavigationButton(iconRes = androidx.appcompat.R.drawable.abc_ic_ab_back_material, onClick, modifier)
-}
-
-@Composable
-fun NavigationButton(
-    @DrawableRes iconRes: Int,
-    onClick: () -> Unit = { },
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    IconButton(onClick = {
-        onClick()
-        dispatchOnBackPressed(context)
-    }, modifier = modifier) {
-        Icon(
-            painterResource(iconRes),
-            contentDescription = null
-        )
-    }
 }

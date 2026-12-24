@@ -1,21 +1,17 @@
 package com.kmm.network_sample.root.ui
 
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.push
+import com.arkivanov.decompose.router.stack.pushNew
 import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.parcelable.Parcelable
-import com.arkivanov.essenty.parcelable.Parcelize
-import com.kmm.network_sample.core.createMessageComponent
-import com.kmm.network_sample.core.message.ui.MessageComponent
 import com.kmm.network_sample.di.ComponentFactory
 import com.kmm.network_sample.main.createMainComponent
 import com.kmm.network_sample.main.ui.MainComponent
 import com.kmm.network_sample.pokemons.createPokemonsComponent
 import com.kmm.network_sample.pokemons.data.LoadingType
+import kotlinx.serialization.Serializable
 
 class RealRootComponent(
     componentContext: ComponentContext,
@@ -30,14 +26,11 @@ class RealRootComponent(
 
     override val childStack: Value<ChildStack<*, RootComponent.Child>> = childStack(
         source = navigation,
+        serializer = ChildConfig.serializer(),
         initialConfiguration = ChildConfig.Main,
         handleBackButton = true,
         key = CHILD_STACK_KEY,
         childFactory = ::createChild
-    )
-
-    override val messageComponent: MessageComponent = componentFactory.createMessageComponent(
-        childContext(key = "message")
     )
 
     private fun createChild(
@@ -50,6 +43,7 @@ class RealRootComponent(
                 ::onMainOutput
             )
         )
+
         is ChildConfig.Pokemons -> RootComponent.Child.Pokemons(
             componentFactory.createPokemonsComponent(componentContext, config.loadingType)
         )
@@ -58,17 +52,18 @@ class RealRootComponent(
     private fun onMainOutput(output: MainComponent.Output) {
         when (output) {
             is MainComponent.Output.RequestPokemonList -> {
-                navigation.push(ChildConfig.Pokemons(output.loadingType))
+                navigation.pushNew(ChildConfig.Pokemons(output.loadingType))
             }
         }
     }
 
-    private sealed class ChildConfig : Parcelable {
+    @Serializable
+    private sealed class ChildConfig {
 
-        @Parcelize
+        @Serializable
         object Main : ChildConfig()
 
-        @Parcelize
+        @Serializable
         data class Pokemons(val loadingType: LoadingType) : ChildConfig()
     }
 }

@@ -7,14 +7,9 @@ package com.kmm.network_sample.core.network
 abstract class ApplicationException(cause: Throwable?) : Exception(cause)
 
 /**
- * No access to data (access token invalid or expired)
- */
-class UnauthorizedException(cause: Throwable?) : ApplicationException(cause)
-
-/**
  * Received a response from the server, but it is invalid - 4xx, 5xx
  */
-class ServerException(cause: Throwable?) : ApplicationException(cause)
+class ServerException(val statusCode: Int, cause: Throwable) : ApplicationException(cause)
 
 /**
  * Data transfer error

@@ -4,7 +4,7 @@ import org.koin.core.Koin
 import org.koin.core.component.KoinComponent
 
 /**
- * Фабрика для создания Decompose компонента. Используем ее в функциях расширениях.
+ * Provides the application’s Koin instance to Decompose component factories.
  */
 class ComponentFactory(private val localKoin: Koin) : KoinComponent {
 

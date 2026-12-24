@@ -15,7 +15,8 @@ class DetailedPokemonResponse(
 fun DetailedPokemonResponse.toDomain() = DetailedPokemon(
     id = id.toString(),
     name = name,
-    height = height,
-    weight = weight,
+    // PokéAPI returns decimetres and hectograms.
+    heightMeters = height / 10.0,
+    weightKilograms = weight / 10.0,
     imageUrl = getImageUrl(id.toString())
 )

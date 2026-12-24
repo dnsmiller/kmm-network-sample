@@ -1,16 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- Common -->
-    <string name="app_name">Kmm Network Sample</string>
-
-    <!-- Main -->
-    <string name="menu_ktor">Load Pokemons (Ktor)</string>
-    <string name="menu_ktorfit">Load Pokemons (Ktorfit)</string>
-
-    <!-- Pokemons -->
-    <string name="pokemons_header">Pokemons</string>
-    <string name="pokemon_height">Height: %d</string>
-    <string name="pokemon_weight">Weight: %d</string>
-
+    <string name="app_name">Pokédex</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="retry">Try again</string>
+    <string name="data_source">PokéAPI</string>
+    <string name="intro">Explore the first\n100 Pokémon</string>
+    <string name="choose_client">Choose a client</string>
+    <string name="ktor">Ktor</string>
+    <string name="ktorfit">Ktorfit</string>
+    <string name="ktor_description">Direct HTTP requests</string>
+    <string name="ktorfit_description">Generated API client</string>
+    <string name="pokemon_height">Height</string>
+    <string name="pokemon_weight">Weight</string>
+    <string name="height_value">%1$.1f m</string>
+    <string name="weight_value">%1$.1f kg</string>
+    <string name="details">Pokémon details</string>
+    <string name="loading">Loading Pokémon…</string>
+    <string name="empty">No Pokémon found</string>
+    <string name="failed">Couldn’t load Pokémon</string>
+    <string name="image_error">Image unavailable</string>
+    <string name="retry_image">Retry image</string>
 </resources>

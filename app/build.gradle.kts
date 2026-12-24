@@ -1,67 +1,56 @@
 plugins {
-    id("com.android.application")
-    kotlin("android")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.detekt)
+}
+
+detekt {
+    buildUponDefaultConfig.set(true)
+    source.setFrom("src")
 }
 
 android {
     namespace = "com.kmm.network_sample.android"
-    compileSdk = 33
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
+
     defaultConfig {
         applicationId = "com.kmm.network_sample.android"
-        minSdk = 26
-        targetSdk = 33
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
     }
-    buildFeatures {
-        compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.3.0"
-    }
-    packagingOptions {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
+    buildFeatures.compose = true
+    // Keep library-provided labels in the same language as the app.
+    androidResources.localeFilters += "en"
+    testOptions.unitTests.isIncludeAndroidResources = true
+    packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     buildTypes {
-        getByName("release") {
+        release {
             isMinifyEnabled = false
         }
     }
 }
 
 dependencies {
-    val kotlinxCoroutinesVersion = "1.6.4"
-    val decomposeVersion = "1.0.0-alpha-06"
-    val koinVersion = "3.2.1"
-    val composeVersion = "1.2.1"
-    val activityComposeVersion = "1.6.0"
-    val accompanistVersion = "0.27.0"
-    val coilVersion = "2.2.2"
-
     implementation(project(":shared"))
+    implementation(libs.decompose.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.preview)
+    debugImplementation(libs.compose.tooling)
+    implementation(libs.activity.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.okhttp)
 
-    // Kotlin
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinxCoroutinesVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.0")
-
-    // Architecture
-    implementation("com.arkivanov.decompose:decompose:$decomposeVersion")
-    implementation("com.arkivanov.decompose:extensions-compose-jetpack:$decomposeVersion")
-
-    // DI
-    implementation("io.insert-koin:koin-core:$koinVersion")
-    implementation("io.insert-koin:koin-android:$koinVersion")
-
-    // UI
-    implementation("androidx.compose.ui:ui:$composeVersion")
-    implementation("androidx.compose.ui:ui-tooling:$composeVersion")
-    implementation("androidx.compose.ui:ui-tooling-preview:$composeVersion")
-    implementation("androidx.compose.foundation:foundation:$composeVersion")
-    implementation("androidx.compose.material:material:$composeVersion")
-    implementation("androidx.activity:activity-compose:$activityComposeVersion")
-    implementation("com.google.accompanist:accompanist-swiperefresh:$accompanistVersion")
-    implementation("com.google.accompanist:accompanist-systemuicontroller:$accompanistVersion")
-    implementation("io.coil-kt:coil-compose:$coilVersion")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.compose.test)
+    testImplementation(libs.ktor.mock)
 }
