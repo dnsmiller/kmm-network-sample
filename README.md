@@ -55,6 +55,23 @@ adb shell am start -n com.kmm.network_sample.android/.MainActivity
 
 To build the APK without a device, use `./gradlew :app:assembleDebug`. The output is `app/build/outputs/apk/debug/app-debug.apk`.
 
+#### Publish a signed APK
+
+The [Android Release workflow](.github/workflows/release.yml) runs the Android checks, builds the tagged sources, signs and verifies the APK, then publishes `pokedex.apk` and `pokedex.apk.sha256` as GitHub Release assets. The regular build workflow only runs checks and builds.
+
+**One-time setup.** Use a dedicated [Android signing key](https://developer.android.com/studio/publish/app-signing). Keep the keystore outside the repository and back it up securely. Use the same key for future updates. In **Settings → Secrets and variables → Actions**, add four repository secrets.
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | Base64-encoded keystore file. On macOS, copy it with `base64 -i /path/to/release.jks \| pbcopy` |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Signing key alias |
+| `KEY_PASSWORD` | Signing key password |
+
+**Existing tag.** Once the workflow is on the default branch, open **Actions → Android Release → Run workflow**. Select `main` as the workflow branch and enter the existing tag, for example `v1.0.0`. The workflow checks out that exact tag. This also works for tags created before the workflow existed.
+
+**New release.** Update `versionName` and increment `versionCode` in [app/build.gradle.kts](app/build.gradle.kts), commit the change, then push a tag such as `v1.0.1` from a commit containing the workflow. Tags matching `vMAJOR.MINOR.PATCH` trigger publication automatically. Missing signing secrets stop publication.
+
 ### iOS
 
 On macOS, install Xcode and an iOS Simulator runtime. Open [iosApp.xcodeproj](iosApp/iosApp.xcodeproj), select the **iosApp** scheme and an iPhone simulator, then press **Run**. The app targets iOS 15 and newer. For a physical iPhone, select your team in **Signing & Capabilities** and use a unique bundle identifier.
