@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -102,36 +103,7 @@ private fun Hero() {
         contentColor = Ink
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 286.dp)) {
-            Canvas(Modifier.matchParentSize()) {
-                val pivot = Offset(
-                    x = size.width * .8f,
-                    y = size.height * .78f
-                )
-                for (radius in ringRadii) {
-                    drawCircle(
-                        color = Color.White.copy(alpha = .43f),
-                        radius = size.width * radius,
-                        center = pivot,
-                        style = Stroke(2.dp.toPx())
-                    )
-                }
-                val inset = 26.dp.toPx()
-                val spacing = 10.dp.toPx()
-
-                repeat(DOT_COLUMNS) { x ->
-                    repeat(DOT_ROWS) { y ->
-                        val center = Offset(
-                            x = inset + spacing * x,
-                            y = size.height - inset - spacing * y
-                        )
-                        drawCircle(
-                            color = Ink.copy(alpha = .4f),
-                            radius = 1.6.dp.toPx(),
-                            center = center
-                        )
-                    }
-                }
-            }
+            Canvas(Modifier.matchParentSize()) { drawHeroBackground() }
             Image(
                 painterResource(
                     id = R.drawable.pokeball
@@ -147,13 +119,7 @@ private fun Hero() {
             Column(
                 modifier = Modifier
                     .padding(24.dp)
-                    .padding(
-                        bottom = if (largeText) {
-                            188.dp
-                        } else {
-                            0.dp
-                        }
-                    )
+                    .padding(bottom = if (largeText) 188.dp else 0.dp)
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.extraLarge,
@@ -180,6 +146,37 @@ private fun Hero() {
                     fontWeight = FontWeight.Medium
                 )
             }
+        }
+    }
+}
+
+private fun DrawScope.drawHeroBackground() {
+    val pivot = Offset(
+        x = size.width * .8f,
+        y = size.height * .78f
+    )
+    for (radius in ringRadii) {
+        drawCircle(
+            color = Color.White.copy(alpha = .43f),
+            radius = size.width * radius,
+            center = pivot,
+            style = Stroke(2.dp.toPx())
+        )
+    }
+    val inset = 26.dp.toPx()
+    val spacing = 10.dp.toPx()
+
+    repeat(DOT_COLUMNS) { x ->
+        repeat(DOT_ROWS) { y ->
+            val center = Offset(
+                x = inset + spacing * x,
+                y = size.height - inset - spacing * y
+            )
+            drawCircle(
+                color = Ink.copy(alpha = .4f),
+                radius = 1.6.dp.toPx(),
+                center = center
+            )
         }
     }
 }

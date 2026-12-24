@@ -4,6 +4,8 @@ How much code changes when you switch from handwritten HTTP requests to a genera
 
 Choose **Ktor** to build requests in Kotlin, or **Ktorfit** to generate them from an annotated interface. Both call [PokéAPI](https://pokeapi.co/) through the same Ktor `HttpClient`. The screens, data models and error handling stay the same, so you can compare the code for each approach one endpoint at a time.
 
+**In-depth guide** · [Ktor and Ktorfit in Kotlin Multiplatform — From HTTP Request to Pokémon Details](docs/ktor-vs-ktorfit.md)
+
 | | Choose a client | Browse 100 Pokémon | Open a Pokémon |
 | --- | --- | --- | --- |
 | **Android**<br>Compose Material 3 | <img src="docs/screenshots/android-menu.png" alt="Android client selection" width="215"> | <img src="docs/screenshots/android-catalog.png" alt="Android Pokémon grid" width="215"> | <img src="docs/screenshots/android-details.png" alt="Bulbasaur on Android" width="215"> |

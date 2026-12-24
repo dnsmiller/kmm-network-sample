@@ -41,14 +41,7 @@ class PokemonNavigationTest {
     fun ktorfitNavigation() = verifyNavigation(LoadingType.KTORFIT)
 
     private fun verifyNavigation(type: LoadingType) = runTest {
-        val engine = MockEngine { request ->
-            val body = when (request.url.encodedPath) {
-                "/api/v2/pokemon" -> LIST
-                "/api/v2/pokemon/25" -> DETAILS
-                else -> error("Unexpected request ${request.url}")
-            }
-            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
-        }
+        val engine = navigationEngine()
         val client = createPokemonClient(engine)
         val app = koinApplication {
             modules(coreModule(), module {
@@ -102,6 +95,15 @@ class PokemonNavigationTest {
             client.close()
             engine.close()
         }
+    }
+
+    private fun navigationEngine() = MockEngine { request ->
+        val body = when (request.url.encodedPath) {
+            "/api/v2/pokemon" -> LIST
+            "/api/v2/pokemon/25" -> DETAILS
+            else -> error("Unexpected request ${request.url}")
+        }
+        respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
     }
 
     private fun RootComponent.activePokemonScreen(): PokemonsComponent.Child {
