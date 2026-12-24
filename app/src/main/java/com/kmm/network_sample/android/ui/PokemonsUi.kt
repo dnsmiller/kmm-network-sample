@@ -1,60 +1,51 @@
 package com.kmm.network_sample.android.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.Scaffold
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.jetpack.stack.Children
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.value.Value
+import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.kmm.network_sample.android.R
-import com.kmm.network_sample.android.theme.AppTheme
 import com.kmm.network_sample.android.widgets.Toolbar
-import com.kmm.network_sample.core.utils.createFakeChildStack
 import com.kmm.network_sample.pokemons.ui.PokemonsComponent
 
-@Composable
-fun PokemonsUi(
-    component: PokemonsComponent,
-    modifier: Modifier = Modifier
-) {
-    Scaffold(
-        topBar = { Toolbar(title = stringResource(R.string.pokemons_header)) },
-        content = {
-            PokemonsContent(component = component)
-        },
-        modifier = modifier
-    )
-}
+private const val POKEDEX_NUMBER_WIDTH = 3
 
-@OptIn(ExperimentalDecomposeApi::class)
+internal fun pokedexNumber(id: String): String = "#" + id.padStart(POKEDEX_NUMBER_WIDTH, '0')
+
 @Composable
-private fun PokemonsContent(component: PokemonsComponent) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Children(stack = component.childStack) {
-            when (val child = it.instance) {
-                is PokemonsComponent.Child.List -> PokemonListUi(component = child.component)
-                is PokemonsComponent.Child.Details -> PokemonDetailsUi(component = child.component)
+fun PokemonsUi(component: PokemonsComponent) {
+    Children(stack = component.childStack) {
+        val child = it.instance
+        Scaffold(
+            topBar = {
+                when (child) {
+                    is PokemonsComponent.Child.List -> Toolbar(
+                        title = stringResource(R.string.app_name),
+                        client = component.loadingType,
+                        onRefresh = child.component::onRefreshClick
+                    )
+
+                    is PokemonsComponent.Child.Details -> Toolbar(
+                        title = stringResource(R.string.details),
+                        client = component.loadingType,
+                        onRefresh = child.component::onRefreshClick
+                    )
+                }
+            },
+            contentWindowInsets = WindowInsets.safeDrawing
+        ) { padding ->
+            val modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding)
+            when (child) {
+                is PokemonsComponent.Child.List -> PokemonListUi(child.component, modifier)
+                is PokemonsComponent.Child.Details -> PokemonDetailsUi(child.component, modifier)
             }
         }
     }
-}
-
-@Preview
-@Composable
-fun PokemonsUiPreview() {
-    AppTheme {
-        PokemonsUi(FakePokemonsComponent())
-    }
-}
-
-class FakePokemonsComponent : PokemonsComponent {
-
-    override val childStack: Value<ChildStack<*, PokemonsComponent.Child>> = createFakeChildStack(
-        PokemonsComponent.Child.List(FakePokemonListComponent())
-    )
 }
